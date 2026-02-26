@@ -1,0 +1,37 @@
+defaults:
+  - data: real_ixi
+  - trainer: default
+  - model: dyn_unet_base
+  - hydra: default
+  - _self_
+
+# data
+input_size: [128, 128, 128]
+image_channels: 1
+num_classes: 1
+
+# training
+seed: 404
+lr: 0.0001
+batch_size: 8
+eval_path: /path/to/eval/dir  # TODO
+path_to_chkpt: null
+resume_from_checkpoint: null
+devices: [0]  # TODO: Update GPU device
+
+# logging
+run_name: ablation-real-ixi-1
+wandb_project: anatomical-vessel-dr
+chkpt_folder: /path/to/chkpt/dir  # TODO
+offline: False
+
+# dataloader
+dataloader:
+  _target_: "torch.utils.data.DataLoader"
+  _partial_: True
+  num_workers: 8          
+  prefetch_factor: 3      
+  batch_size: ${batch_size}
+  pin_memory: True
+  persistent_workers: False  
+  shuffle: True

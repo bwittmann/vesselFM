@@ -1,0 +1,48 @@
+defaults:
+  - data: anatomical_dr
+  - trainer: default
+  - model: dyn_unet_base
+  - hydra: default
+  - _self_
+
+# data
+input_size: [128, 128, 128]
+image_channels: 1
+num_classes: 1
+
+# training
+seed: 404
+lr: 0.0005 
+batch_size: 8
+eval_path: /path/to/eval/dir  # TODO: Update validation path
+path_to_chkpt: null
+devices: [0]
+resume_from_checkpoint: null
+
+# logging
+run_name: run-name-1
+wandb_project: anatomical-vessel-dr
+chkpt_folder: /path/to/chkpt/dir  # TODO
+offline: False
+
+# dataloader
+# Note: Must use num_workers=0 with GPU synthesis to avoid CUDA forking errors
+dataloader:
+  _target_: "torch.utils.data.DataLoader"
+  _partial_: True
+  num_workers: 0
+  prefetch_factor: null
+  batch_size: ${batch_size}
+  pin_memory: False
+  persistent_workers: False
+  shuffle: True
+
+# Override trainer config to use combined Dice + clDice loss
+trainer:
+  lightning_module:
+    optimizer_factory:
+      weight_decay: 0.01
+    scheduler_configs:
+      cosine_annealing:
+        scheduler:
+          T_max: 20000 

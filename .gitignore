@@ -7,8 +7,8 @@
 __pycache__
 
 experiments
-data
 runs
 ckpts
 outputs
 wandb
+.venv

@@ -1,0 +1,38 @@
+defaults:
+  - default_anatomical_dr@anatomical_dr_vessels
+  - _self_
+
+anatomical_dr_vessels:
+  sample_prop: 1.0
+  path: /path/to/seed_maps_samples  # TODO
+  n_seed_maps: null  # Number of seed maps to randomly sample (null = use all available)
+  dataset_size: 50000 # virtual dataset size
+  device: cuda:${devices.0} 
+  cache_rate: 1.0
+
+  # Weighted vessel-centered cropping
+  weighted_crop:
+    enabled: true
+    pos_ratio: 0.8    # 80% vessel-centered crops
+    neg_ratio: 0.2    # 20% background crops
+    vessel_label: 1   # Vessel class ID
+
+  vessel_overlay:
+    enabled: true
+    vessel_maps_dir: /path/to/dense_vessel_maps  # TODO: Directory containing dense vessel maps for overlay
+    prob: 0.4                 # prob to apply overlay
+    gated_labels: [0, 11, 12, 13, 14]  # Vessels won't overlay these labels
+    flip_prob: 0.5            # prob for each flip dimension
+    rotation_prob: 0.5        # prob for rotation
+    vessel_label: 1           # Vessel label value (default: 1)
+  
+  # Configure weighted sampling for vessel-focused patches
+  synth_params:
+    # synthesis parameters
+    synth_labels_path: /path/to/anatomical_vessel_dr/synth_configs/synth_labels.npy # TODO
+    synth_labels_maybe_path: /path/to/anatomical_vessel_dr/synth_configs/synth_labels_maybe.npy # TODO
+    target_labels_path: /path/to/anatomical_vessel_dr/synth_configs/target_labels.npy # TODO
+    gamma: False 
+    
+    
+    

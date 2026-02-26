@@ -14,10 +14,10 @@ round_to: 2
 
 # model & ckpt
 device: cuda:0
-ckpt_path: /path/to/ckpt.pt
+ckpt_path: /path/to/ckpt.ckpt
 
 # sliding window inferer
-batch_size: 16
+batch_size: 8
 patch_size: [128, 128, 128]
 overlap: 0.5
 mode: "constant"

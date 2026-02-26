@@ -1,0 +1,7 @@
+defaults:
+  - default_pretrain@domain_randomization
+  - _self_
+
+domain_randomization:
+  sample_prop: 1
+  path: /path/to/vesselfm/dr/train #TODO

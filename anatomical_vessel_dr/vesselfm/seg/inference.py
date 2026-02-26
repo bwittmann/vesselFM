@@ -25,7 +25,11 @@ logger = logging.getLogger(__name__)
 def load_model(cfg, device):
     try:
         logger.info(f"Loading model from {cfg.ckpt_path}.")
-        ckpt = torch.load(Path(cfg.ckpt_path), map_location=device, weights_only=True)
+        # ckpt = torch.load(Path(cfg.ckpt_path), map_location=device, weights_only=True)
+        ckpt = torch.load(Path(cfg.ckpt_path), map_location=device)
+        ckpt = ckpt['state_dict'] if 'state_dict' in ckpt else ckpt
+        # remove 'model.' prefix if present
+        ckpt = {k.replace("model.", ""): v for k, v in ckpt.items()}
     except:
         logger.info(f"Loading model from Hugging Face.")
         hf_hub_download(repo_id='bwittmann/vesselFM', filename='meta.yaml') # required to track downloads
@@ -41,10 +45,15 @@ def load_model(cfg, device):
 def get_paths(cfg):
     image_paths = list(Path(cfg.image_path).iterdir())
     if cfg.mask_path:
-        mask_paths = [Path(cfg.mask_path) / f"{p.name}" for p in image_paths]
-        assert all(
-            mask_path.exists() for mask_path in mask_paths
-        ), "All mask paths must exist mask name has to be the same as the image name."
+        mask_paths = []
+        mask_dir = Path(cfg.mask_path)
+        for p in image_paths:
+            # Get base name without .nii.gz or .nii extension
+            base_name = p.name.replace('.nii.gz', '').replace('.nii', '')
+            # Find matching mask file (could be .nii or .nii.gz)
+            mask_candidates = list(mask_dir.glob(f"{base_name}.nii*"))
+            assert len(mask_candidates) == 1, f"Expected exactly one mask for {base_name}, found {len(mask_candidates)}"
+            mask_paths.append(mask_candidates[0])
     else:
         mask_paths = None
     return image_paths, mask_paths
@@ -143,7 +152,7 @@ def main(cfg):
             )
 
             if mask_paths is not None:
-                metrics = Evaluator().estimate_metrics(pred, mask, threshold=cfg.merging.threshold) # no post-processing
+                metrics = Evaluator().estimate_metrics(pred, mask, threshold=cfg.merging.threshold, fast = False) # no post-processing
                 logger.info(f"Dice of {image_path.name.split('.')[0]}: {metrics['dice'].item()}")
                 logger.info(f"clDice of {image_path.name.split('.')[0]}: {metrics['cldice'].item()}")
                 metrics_dict[image_path.name.split('.')[0]] = metrics

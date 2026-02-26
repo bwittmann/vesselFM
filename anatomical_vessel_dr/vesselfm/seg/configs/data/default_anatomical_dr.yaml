@@ -1,0 +1,8 @@
+# Default configuration for anatomical_vessel_dr synthetic data generation
+type: anatomical_vessel_dr
+path: /path/to/label/maps  # TODO: Set path to directory containing .nii.gz label maps
+dataset_size: 1000  # Virtual dataset size (number of synthetic samples per epoch)
+patch_size: ${input_size}  # Patch size for extraction [H, W, D]
+sample_prop: 1.0  # Sampling proportion for UnionDataset
+device: cuda:${devices.0}  # Device for GPU-accelerated synthesis (syncs with training device)
+cache_rate: 1.0  # Cache rate for MONAI CacheDataset (1.0 = cache all label maps)

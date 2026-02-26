@@ -1,5 +1,5 @@
 defaults:
-  - data: real_drand_flow
+  - data: drand
   - trainer: default
   - model: dyn_unet_base
   - hydra: default
@@ -19,8 +19,8 @@ path_to_chkpt: null
 devices: [0]
 
 # logging
-run_name: vesselfm
-wandb_project: vesselfm
+run_name: vesselfm-dr
+wandb_project: anatomical-vessel-dr
 chkpt_folder: /path/where/to/store/chkpts #TODO
 offline: False
 

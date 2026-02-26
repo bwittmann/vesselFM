@@ -18,7 +18,9 @@ class PLModule(lightning.LightningModule):
         optimizer_factory,
         prediction_threshold: float,
         scheduler_configs=None,
-        evaluator=None
+        evaluator=None,
+        input_size: tuple = None,
+        batch_size: int = 1,
     ):
         super().__init__()
         self.model = model
@@ -28,6 +30,16 @@ class PLModule(lightning.LightningModule):
         self.prediction_threshold = prediction_threshold
         self.rank = 0 if "LOCAL_RANK" not in os.environ else os.environ["LOCAL_RANK"]
         self.evaluator = evaluator
+        
+        # Initialize sliding window inferer for full-volume validation
+        if input_size is not None:
+            self.sliding_window_inferer = SlidingWindowInfererAdapt(
+                roi_size=input_size, sw_batch_size=batch_size, overlap=0.5,
+            )
+            logger.info(f"Initialized sliding window inferer with roi_size={input_size}, sw_batch_size={batch_size}")
+        else:
+            self.sliding_window_inferer = None
+            logger.warning("No input_size provided - validation will use direct forward pass (may fail for large volumes)")
 
     def configure_optimizers(self):
         optimizer = self.optimizer_factory(params=self.parameters())
@@ -55,7 +67,16 @@ class PLModule(lightning.LightningModule):
 
     def validation_step(self, batch, batch_idx):
         image, mask, name = batch
-        pred_mask = self.model(image)
+        image = image.float()
+        mask = mask.float()
+        
+        # Use sliding window inference for full volumes if available
+        with torch.no_grad():
+            if self.sliding_window_inferer is not None:
+                pred_mask = self.sliding_window_inferer(image, self.model)
+            else:
+                pred_mask = self.model(image)
+        
         loss = self.loss(pred_mask, mask)
         self.log("val_loss", loss.item(), logger=(self.rank == 0))
 
