@@ -10,8 +10,8 @@ import scipy.ndimage as ndimage
 from torch.utils.data import Dataset
 from monai import transforms
 
-from vesselfm.seg.utils.io import determine_reader_writer
-from vesselfm.seg.utils.data import generate_transforms
+from anatomical_vessel_dr.vesselfm.seg.utils.io import determine_reader_writer
+from anatomical_vessel_dr.vesselfm.seg.utils.data import generate_transforms
 
 
 class HelperDataset(Dataset):

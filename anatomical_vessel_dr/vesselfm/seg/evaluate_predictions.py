@@ -14,8 +14,8 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
-from vesselfm.seg.utils.io import determine_reader_writer
-from vesselfm.seg.utils.evaluation import Evaluator, calculate_mean_metrics, calculate_statistics
+from anatomical_vessel_dr.vesselfm.seg.utils.io import determine_reader_writer
+from anatomical_vessel_dr.vesselfm.seg.utils.evaluation import Evaluator, calculate_mean_metrics, calculate_statistics
 
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s - %(message)s')

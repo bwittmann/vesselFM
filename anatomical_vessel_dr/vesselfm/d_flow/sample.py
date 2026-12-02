@@ -13,8 +13,8 @@ import nibabel as nib
 import SimpleITK as sitk
 from PIL import Image, ImageDraw, ImageFont
 
-from  vesselfm.d_flow.diffusion import FlowMatching
-from  vesselfm.d_flow.diffusion_unet import create_model
+from anatomical_vessel_dr.vesselfm.d_flow.diffusion import FlowMatching
+from anatomical_vessel_dr.vesselfm.d_flow.diffusion_unet import create_model
 
 warnings.filterwarnings("ignore")
 

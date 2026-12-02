@@ -12,8 +12,8 @@ from lightning.pytorch import seed_everything
 from lightning.pytorch.callbacks import LearningRateMonitor, ModelCheckpoint
 from lightning.pytorch.loggers import WandbLogger
 
-from vesselfm.seg.dataset import UnionDataset
-from vesselfm.seg.utils.evaluation import Evaluator
+from anatomical_vessel_dr.vesselfm.seg.dataset import UnionDataset
+from anatomical_vessel_dr.vesselfm.seg.utils.evaluation import Evaluator
 
 warnings.filterwarnings("ignore")
 logger = logging.getLogger(__name__)

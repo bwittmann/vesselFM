@@ -16,8 +16,11 @@ uv sync
 
 Then, activate the virtual environment:
 ```
-source ./venv/bin/activate
+source .venv/bin/activate
 ```
+
+`uv sync` also installs this project (editable) into the environment, which the scripts need: they import it as
+`anatomical_vessel_dr.vesselfm...`. Without uv (e.g. on Colab), run `pip install -e .` in the root folder instead.
 
 ## Data Preparation
 This repository does not redistribute data. The training pipeline assumes you already have  **merged brain tissues+vessels label maps** in TOF space (voxel-aligned). Details on how these inputs are constructed are provided in the manuscript.

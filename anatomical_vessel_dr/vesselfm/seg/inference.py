@@ -16,9 +16,9 @@ from monai.inferers import SlidingWindowInfererAdapt
 from skimage.morphology import remove_small_objects
 from skimage.exposure import equalize_hist
 
-from vesselfm.seg.utils.data import generate_transforms
-from vesselfm.seg.utils.io import determine_reader_writer
-from vesselfm.seg.utils.evaluation import Evaluator, calculate_mean_metrics
+from anatomical_vessel_dr.vesselfm.seg.utils.data import generate_transforms
+from anatomical_vessel_dr.vesselfm.seg.utils.io import determine_reader_writer
+from anatomical_vessel_dr.vesselfm.seg.utils.evaluation import Evaluator, calculate_mean_metrics
 
 
 warnings.filterwarnings("ignore")
