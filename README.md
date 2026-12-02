@@ -85,5 +85,43 @@ To perform evaluation, set up the `anatomical_vessel_dr/vesselfm/seg/configs/inf
 python anatomical_vessel_dr/vesselfm/seg/inference.py
 ```
 
+### Reproducing Table 1
+Protocol: sliding window 128³, overlap 0.5, constant blending, a single scale, no test-time augmentation, no
+post-processing, threshold 0.5 (the defaults in `inference.yaml`). Images are rescaled from their 1st–99th percentiles
+to [0, 1] with clipping, **except CereVessMRA, which is fed raw intensities**. Metrics are computed when `mask_path` is
+set; images and labels are matched by file name.
+
+```
+CKPT=/path/to/checkpoint.ckpt
+DATA=/path/to/test_sets
+INF=anatomical_vessel_dr/vesselfm/seg/inference.py
+
+# SMILE-UHURA (14 cases)
+python $INF ckpt_path=$CKPT image_path=$DATA/SMILE-UHURA/full mask_path=$DATA/SMILE-UHURA/full_GT \
+    output_folder=preds/SMILE-UHURA
+
+# TopCoW 2024 CT (35 cases)
+python $INF ckpt_path=$CKPT image_path=$DATA/TopCoW24-CT/imagesTr mask_path=$DATA/TopCoW24-CT/labelsTr \
+    output_folder=preds/TopCoW24-CT
+
+# CereVessMRA (121 cases): no percentile scaling
+python $INF ckpt_path=$CKPT image_path=$DATA/CereVessMRA/raw_res_05 mask_path=$DATA/CereVessMRA/gt_res_05 \
+    output_folder=preds/CereVessMRA \
+    'transforms_config=[{EnsureChannelFirst:{channel_dim:no_channel}},{ToTensor:{device:null}}]'
+```
+
+Expected mean Dice with the paper checkpoint: SMILE-UHURA 68.2, TopCoW CT 41.3, CereVessMRA 58.7.
+
+Options (all off by default; none of them was used for Table 1):
+- `train_orientation=true`: present each image in the training orientation (see `inference.yaml`). This changes the
+  results, so report it separately from Table 1.
+- `save_probs=true`: also save the probability map as `<case>_prob`.
+
+To re-score saved predictions without rerunning inference:
+```
+python anatomical_vessel_dr/vesselfm/seg/evaluate_predictions.py --pred-dir preds/SMILE-UHURA \
+    --mask-dir $DATA/SMILE-UHURA/full_GT --pred-pattern "*_pred.nii.gz"
+```
+
 ## License
 Code in this repository is licensed under [GNU General Public License v3.0](LICENSE).
