@@ -8,6 +8,8 @@ import torch
 import torch.nn.functional as F
 import hydra
 import numpy as np
+import nibabel as nib
+from nibabel.orientations import apply_orientation, axcodes2ornt, io_orientation, ornt_transform
 from tqdm import tqdm
 from huggingface_hub import hf_hub_download
 from monai.inferers import SlidingWindowInfererAdapt
@@ -21,6 +23,27 @@ from vesselfm.seg.utils.evaluation import Evaluator, calculate_mean_metrics
 
 warnings.filterwarnings("ignore")
 logger = logging.getLogger(__name__)
+
+# Training orientation: dataset.py loads the seed label maps with MONAI (nibabel x, y, z array order) and reorients
+# them with Orientationd(axcodes="RAS").
+TRAIN_AXCODES = ("R", "A", "S")
+
+def to_train_orientation(image_data, image_path):
+    """Present an image as in training (opt-in `train_orientation`).
+
+    The SimpleITK reader returns the (z, y, x) array of the image as stored (e.g. LPS for most test sets), while the
+    network was trained on RAS-oriented arrays in nibabel (x, y, z) order. Returns the reoriented array and the
+    orientation transform that maps it back (see from_train_orientation).
+    """
+    affine = nib.load(str(image_path)).affine
+    to_train = ornt_transform(io_orientation(affine), axcodes2ornt(TRAIN_AXCODES))
+    from_train = ornt_transform(axcodes2ornt(TRAIN_AXCODES), io_orientation(affine))
+    logger.info(f"train orientation: {''.join(nib.aff2axcodes(affine))} -> {''.join(TRAIN_AXCODES)}")
+    return apply_orientation(np.asarray(image_data).transpose(2, 1, 0), to_train), from_train
+
+def from_train_orientation(array, from_train):
+    """Map an array in training orientation back to the reader's (z, y, x) layout of the stored image."""
+    return np.ascontiguousarray(apply_orientation(array, from_train).transpose(2, 1, 0))
 
 def load_model(cfg, device):
     try:
@@ -112,10 +135,13 @@ def main(cfg):
     metrics_dict = {}
     with torch.no_grad():
         for idx, image_path in tqdm(enumerate(image_paths), total=len(image_paths), desc="Processing images."):
+            image_data = image_reader_writer.read_images(image_path)[0]
+            if cfg.train_orientation:
+                image_data, from_train = to_train_orientation(image_data, image_path)
             preds = [] # average over test time augmentations
             for scale in cfg.tta.scales:
                 # apply pre-processing transforms
-                image = transforms(image_reader_writer.read_images(image_path)[0].astype(np.float32))[None].to(device)
+                image = transforms(image_data.astype(np.float32))[None].to(device)
                 mask = torch.tensor(image_reader_writer.read_images(mask_paths[idx])[0]).bool() if mask_paths else None
   
                 # apply test time augmentation
@@ -145,6 +171,11 @@ def main(cfg):
                 pred_thresh = remove_small_objects(
                     pred_thresh, min_size=cfg.post.small_objects_min_size, connectivity=cfg.post.small_objects_connectivity
                 )
+
+            # back to the stored image's layout, so that saved predictions and metrics match the image and the labels
+            if cfg.train_orientation:
+                pred_thresh = from_train_orientation(pred_thresh, from_train)
+                pred = torch.from_numpy(from_train_orientation(pred.numpy(), from_train))
 
             # save final pred
             save_writer.write_seg(

@@ -12,6 +12,12 @@ file_app: ""
 mask_path: null
 round_to: 2
 
+# orientation: false (default) feeds images as SimpleITK reads them, as for the paper's Table 1. true reorients each
+# image to the training convention (RAS, nibabel x/y/z array order) and maps the prediction back before saving and
+# evaluation; this changes results (paper checkpoint, Dice: CereVess 58.7 -> 66.9, SMILE 68.2 -> 68.7,
+# TopCoW CT 41.3 -> 38.6).
+train_orientation: false
+
 # model & ckpt
 device: cuda:0
 ckpt_path: /path/to/ckpt.ckpt
