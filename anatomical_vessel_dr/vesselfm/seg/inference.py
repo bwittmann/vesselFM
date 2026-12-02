@@ -113,7 +113,7 @@ def main(cfg):
 
     # i/o
     output_folder = Path(cfg.output_folder)
-    output_folder.mkdir(exist_ok=True)
+    output_folder.mkdir(parents=True, exist_ok=True)
 
     image_paths, mask_paths = get_paths(cfg)
     logger.info(f"Found {len(image_paths)} images in {cfg.image_path}.")
@@ -135,7 +135,7 @@ def main(cfg):
     metrics_dict = {}
     with torch.no_grad():
         for idx, image_path in tqdm(enumerate(image_paths), total=len(image_paths), desc="Processing images."):
-            image_data = image_reader_writer.read_images(image_path)[0]
+            image_data, image_metadata = image_reader_writer.read_images(image_path)
             if cfg.train_orientation:
                 image_data, from_train = to_train_orientation(image_data, image_path)
             preds = [] # average over test time augmentations
@@ -177,9 +177,10 @@ def main(cfg):
                 pred_thresh = from_train_orientation(pred_thresh, from_train)
                 pred = torch.from_numpy(from_train_orientation(pred.numpy(), from_train))
 
-            # save final pred
+            # save final pred, with the image's spacing, origin and direction so that it overlays the image in a viewer
             save_writer.write_seg(
-                pred_thresh.astype(np.uint8), output_folder / f"{image_path.name.split('.')[0]}_{cfg.file_app}pred.{file_ending}"
+                pred_thresh.astype(np.uint8), output_folder / f"{image_path.name.split('.')[0]}_{cfg.file_app}pred.{file_ending}",
+                metadata=image_metadata.get("other", image_metadata),
             )
 
             if mask_paths is not None:
