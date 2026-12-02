@@ -8,6 +8,9 @@ image_path: /path/to/image_folder #TODO
 image_file_ending: nii.gz
 output_folder: /path/to/output_folder # TODO
 file_app: ""
+# also save the probability map (x 255, uint8) as <case>_prob next to <case>_pred, e.g. to change the threshold or
+# compute average precision without rerunning inference
+save_probs: false
 
 mask_path: null
 round_to: 2

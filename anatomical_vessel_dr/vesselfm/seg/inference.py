@@ -182,6 +182,12 @@ def main(cfg):
                 pred_thresh.astype(np.uint8), output_folder / f"{image_path.name.split('.')[0]}_{cfg.file_app}pred.{file_ending}",
                 metadata=image_metadata.get("other", image_metadata),
             )
+            if cfg.save_probs:  # probability map x 255 as uint8, same grid and header as the prediction
+                save_writer.write_seg(
+                    np.clip(np.rint(pred.numpy() * 255), 0, 255).astype(np.uint8),
+                    output_folder / f"{image_path.name.split('.')[0]}_{cfg.file_app}prob.{file_ending}",
+                    metadata=image_metadata.get("other", image_metadata),
+                )
 
             if mask_paths is not None:
                 metrics = Evaluator().estimate_metrics(pred, mask, threshold=cfg.merging.threshold, fast = False) # no post-processing
